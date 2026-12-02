@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen final DC05</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: profesor de hacking hablando claro, directo, sin humo — estilo Brian Dextre (BSCP prep)
+IDEA: una consola/terminal de entrenamiento: cada módulo es un "nivel" que desbloqueas
+PICTURE: diagramas vivos (OSI, handshake, Kerberos) y herramientas que funcionan dentro de la página
+COLOUR and TYPE: estilo Smuggling — fondo #060810 con grilla, acento #06d6a0; Orbitron + JetBrains Mono + Syne
+LAYOUT: sidebar de módulos con progreso + columna de lectura; en móvil nav horizontal
+*/
+:root{
+  color-scheme:dark;
+  --bg:#060810;--surface:#0c0f1a;--card:#111827;--border:#1f2937;
+  --accent:#06d6a0;--accent2:#ef4444;--accent3:#f59e0b;--accent4:#818cf8;--accent5:#60a5fa;
+  --text:#e2e8f0;--muted:#6b7280;--soft:#94a3b8;--dim:#1e293b;
+}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--text);font-family:'Syne',system-ui,sans-serif;overflow-x:clip;font-size:16px}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(6,214,160,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(6,214,160,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+a{color:var(--accent)}
+code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:var(--dim);color:#a7f3d0;padding:1px 6px;border-radius:3px;overflow-wrap:anywhere}
+
+/* LAYOUT */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--border);background:rgba(6,8,16,.94);backdrop-filter:blur(14px);padding:24px 0 40px}
+.brand{padding:0 22px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.brand-t{font-family:'Orbitron',sans-serif;font-weight:900;font-size:20px;color:#fff;letter-spacing:1px;line-height:1.1}
+.brand-t em{color:var(--accent);font-style:normal}
+.brand-s{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:1px}
+.prog{margin-top:16px}
+.prog-bar{height:6px;background:var(--dim);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent4));transition:width .4s}
+.prog-txt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--soft);margin-top:6px;display:flex;justify-content:space-between}
+.nav-group{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;padding:16px 22px 6px}
+.nbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-left:2px solid transparent;color:var(--soft);font-family:'Syne',sans-serif;font-size:14px;padding:9px 22px;cursor:pointer;transition:all .15s;min-height:40px}
+.nbtn:hover{color:#fff;background:rgba(6,214,160,.04)}
+.nbtn.active{color:var(--accent);border-left-color:var(--accent);background:rgba(6,214,160,.07)}
+.nbtn .nn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);opacity:.55;width:22px;flex:none}
+.nbtn.active .nn{opacity:1}
+.nbtn .ck{margin-left:auto;font-size:12px;color:var(--accent);opacity:0}
+.nbtn.done .ck{opacity:1}
+.nbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{max-width:1020px;width:100%;margin:0 auto;padding:48px clamp(16px,4vw,56px) 80px}
+
+/* HERO */
+.hero{position:relative;padding:20px 0 40px;border-bottom:1px solid var(--border);margin-bottom:40px;overflow:hidden}
+.glow{position:absolute;top:-120px;left:-120px;width:420px;height:420px;background:radial-gradient(circle,rgba(6,214,160,.10) 0%,transparent 70%);pointer-events:none}
+.glow2{position:absolute;bottom:-140px;right:-80px;width:380px;height:380px;background:radial-gradient(circle,rgba(129,140,248,.08) 0%,transparent 70%);pointer-events:none}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:'';flex:1;max-width:80px;height:1px;background:var(--accent);opacity:.4}
+h1{font-family:'Orbitron',sans-serif;font-size:clamp(32px,5.4vw,66px);font-weight:900;color:#fff;line-height:1;letter-spacing:-1px;margin-bottom:16px}
+h1 em{color:var(--accent);font-style:normal}
+.meta{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);display:flex;gap:22px;flex-wrap:wrap;margin-top:18px}
+.meta span{display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+
+/* SECTIONS */
+.section{display:none;animation:fadeUp .35s ease}
+.section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.section{animation:none}.lab-badge::before{animation:none!important}.pk{transition:none!important}}
+.shead{margin-bottom:36px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.slabel{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
+h2{font-family:'Orbitron',sans-serif;font-size:clamp(22px,3.2vw,36px);font-weight:700;color:#fff;letter-spacing:1px;line-height:1.15}
+.sintro{color:var(--soft);font-size:16px;line-height:1.75;margin-top:14px;max-width:70ch}
+h3{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--accent3);letter-spacing:1px;margin:44px 0 14px;display:flex;align-items:center;gap:10px;line-height:1.3}
+h3::before{content:'';width:3px;height:16px;background:var(--accent3);border-radius:2px;flex:none}
+h4{font-size:15px;font-weight:700;color:#fff;margin:20px 0 8px}
+p{color:var(--soft);line-height:1.8;margin-bottom:16px;font-size:16px}
+li{color:var(--soft);line-height:1.75;font-size:15.5px}
+ul.l,ol.l{margin:0 0 18px 22px}
+ul.l li,ol.l li{margin-bottom:6px}
+strong{color:var(--text)}
+
+/* CODE */
+.code-wrap{margin:18px 0 26px;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.code-header{background:var(--dim);padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.code-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--soft);text-transform:uppercase;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code-dots{display:flex;gap:6px;flex:none}
+.code-dots span{width:8px;height:8px;border-radius:50%}
+.code-dots span:nth-child(1){background:#ef4444}.code-dots span:nth-child(2){background:#f59e0b}.code-dots span:nth-child(3){background:#22c55e}
+pre{background:var(--surface);padding:20px 22px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.85;overflow-x:auto;white-space:pre;color:var(--text)}
+.g{color:#06d6a0}.r{color:#ef4444}.y{color:#f59e0b}.b{color:#60a5fa}.p{color:#c084fc}.gr{color:#6b7280}.w{color:#fff}.o{color:#fb923c}
+.copy-btn{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;padding:5px 12px;background:none;border:1px solid var(--border);color:var(--soft);cursor:pointer;border-radius:3px;flex:none}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* CALLOUTS */
+.callout{border-left:3px solid;padding:16px 20px;margin:20px 0;border-radius:0 6px 6px 0;font-size:15px;line-height:1.7;color:var(--soft)}
+.callout-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.callout.tip{border-color:var(--accent);background:rgba(6,214,160,.05)}.callout.tip .callout-label{color:var(--accent)}
+.callout.warn{border-color:var(--accent3);background:rgba(245,158,11,.05)}.callout.warn .callout-label{color:var(--accent3)}
+.callout.danger{border-color:var(--accent2);background:rgba(239,68,68,.05)}.callout.danger .callout-label{color:var(--accent2)}
+.callout.info{border-color:var(--accent4);background:rgba(129,140,248,.05)}.callout.info .callout-label{color:var(--accent4)}
+
+/* DIAGRAM */
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:26px;margin:20px 0;font-family:'JetBrains Mono',monospace;font-size:12px;overflow-x:auto}
+.diagram-title{font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
+.flow{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+.node{padding:6px 14px;border:1px solid;font-size:12px;letter-spacing:1px;border-radius:3px;white-space:nowrap}
+.node.client{border-color:#60a5fa;color:#60a5fa;background:rgba(96,165,250,.08)}
+.node.proxy{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,.08)}
+.node.backend{border-color:#06d6a0;color:#06d6a0;background:rgba(6,214,160,.08)}
+.node.attack{border-color:#ef4444;color:#ef4444;background:rgba(239,68,68,.08)}
+.node.purple{border-color:#818cf8;color:#818cf8;background:rgba(129,140,248,.08)}
+.arrow{color:var(--muted);font-size:13px;white-space:nowrap}
+.parrow{color:#ef4444;white-space:nowrap}
+
+/* CARDS */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:20px 0}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:20px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:20px;transition:border-color .2s}
+.card:hover{border-color:rgba(6,214,160,.5)}
+.card h4{font-family:'Orbitron',sans-serif;font-size:13px;color:#fff;margin:0 0 8px;letter-spacing:1px}
+.card p{font-size:14.5px;margin:0;line-height:1.65}
+.card .k{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;display:block}
+
+/* TABLE */
+.scroll{overflow-x:auto;margin:18px 0 26px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid rgba(31,41,55,.55);color:var(--soft);vertical-align:top;line-height:1.55}
+td code{white-space:nowrap}
+tr:hover td{background:rgba(6,214,160,.025)}
+.badge{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 9px;border-radius:3px;letter-spacing:.5px;white-space:nowrap;display:inline-block}
+.badge.c{background:rgba(6,214,160,.1);color:var(--accent);border:1px solid rgba(6,214,160,.25)}
+.badge.w2{background:rgba(245,158,11,.1);color:var(--accent3);border:1px solid rgba(245,158,11,.25)}
+.badge.d{background:rgba(239,68,68,.1);color:var(--accent2);border:1px solid rgba(239,68,68,.25)}
+.badge.i{background:rgba(129,140,248,.1);color:var(--accent4);border:1px solid rgba(129,140,248,.25)}
+.badge.bl{background:rgba(96,165,250,.1);color:var(--accent5);border:1px solid rgba(96,165,250,.25)}
+
+/* STEPS / TIMELINE */
+.step{display:flex;gap:18px;margin:18px 0;align-items:flex-start}
+.step-num{font-family:'Orbitron',monospace;font-size:12px;color:var(--accent);border:1px solid rgba(6,214,160,.3);min-width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:4px;flex-shrink:0;background:rgba(6,214,160,.05)}
+.step-content{flex:1}
+.step-content p{margin-bottom:6px}
+.timeline{position:relative;padding-left:28px;margin:10px 0 20px}
+.timeline::before{content:'';position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:var(--border)}
+.tl-item{position:relative;padding:0 0 20px 20px}
+.tl-item::before{content:'';position:absolute;left:-26px;top:6px;width:12px;height:12px;border:2px solid var(--accent);background:var(--bg);transform:rotate(45deg)}
+.tl-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:1.5px;margin-bottom:4px}
+.tl-item p{font-size:15px;margin:0}
+
+.mental{background:var(--dim);border:1px solid var(--border);border-radius:6px;padding:22px;margin:20px 0}
+.mental .mm{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--accent4);text-transform:uppercase;margin-bottom:10px}
+.mental p{margin:0}
+
+/* INTERACTIVE TOOL PANEL */
+.tool{background:linear-gradient(180deg,rgba(6,214,160,.05),rgba(129,140,248,.03));border:1px solid rgba(6,214,160,.25);border-radius:8px;padding:22px;margin:24px 0}
+.tool-h{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.tool-h::before{content:'▶';animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:6px;flex:1 1 160px}
+.fld label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--soft);letter-spacing:1px}
+input[type=text],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:16px;padding:10px 12px;border-radius:4px;width:100%;min-height:44px}
+textarea{min-height:90px;resize:vertical;font-size:14px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;padding:10px 16px;min-height:44px;background:rgba(6,214,160,.08);border:1px solid rgba(6,214,160,.4);color:var(--accent);cursor:pointer;border-radius:4px;text-transform:uppercase}
+.btn:hover{background:rgba(6,214,160,.16)}
+.btn.ghost{background:none;border-color:var(--border);color:var(--soft)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.on{background:var(--accent);color:#04120d}
+.out{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;color:var(--text);overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.kv div{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:10px 12px}
+.kv b{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:400;margin-bottom:4px}
+.kv span{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent);word-break:break-all}
+.big{font-family:'Orbitron',sans-serif;font-size:clamp(22px,4vw,34px);color:var(--accent);font-weight:700}
+
+/* OSI */
+.osi{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;margin:20px 0}
+.osi-stack{display:flex;flex-direction:column;gap:4px}
+.osi-l{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--border);border-radius:4px;background:var(--surface);cursor:pointer;color:var(--soft);font-size:14px;text-align:left;font-family:'Syne',sans-serif;min-height:44px}
+.osi-l .n{font-family:'Orbitron',sans-serif;font-size:13px;width:22px;color:var(--muted)}
+.osi-l:hover{border-color:var(--accent4)}
+.osi-l.on{border-color:var(--accent);color:#fff;background:rgba(6,214,160,.08)}
+.osi-l.on .n{color:var(--accent)}
+.osi-d{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:22px}
+.osi-d h4{font-family:'Orbitron',sans-serif;color:var(--accent);margin-top:0}
+.osi-d dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px;font-size:14px}
+.osi-d dt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding-top:3px}
+.osi-d dd{color:var(--soft);line-height:1.6}
+
+/* SEQUENCE / STEPPER */
+.seq{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;margin:20px 0}
+.seq-actors{display:grid;gap:8px;margin-bottom:16px}
+.actor{text-align:center;font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:8px 4px;border:1px solid var(--border);border-radius:4px;color:var(--soft);transition:all .25s}
+.actor.hot{border-color:var(--accent);color:var(--accent);background:rgba(6,214,160,.08);box-shadow:0 0 18px rgba(6,214,160,.15)}
+.seq-lane{position:relative;height:46px;margin-bottom:14px}
+.pk{position:absolute;top:8px;padding:6px 10px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:nowrap;border:1px solid var(--accent);color:var(--accent);background:rgba(6,214,160,.1);transition:left .6s ease,opacity .3s;transform:translateX(-50%)}
+.pk.back{border-color:var(--accent4);color:var(--accent4);background:rgba(129,140,248,.1)}
+.pk.bad{border-color:var(--accent2);color:var(--accent2);background:rgba(239,68,68,.1)}
+.seq-txt{min-height:120px}
+.seq-txt h4{margin-top:0;color:var(--accent)}
+.seq-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.seq-ctl .cnt{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-left:auto}
+
+/* QUIZ */
+.quiz{border:1px solid var(--border);border-radius:8px;padding:22px;margin:40px 0 10px;background:var(--card)}
+.quiz-h{font-family:'Orbitron',sans-serif;font-size:15px;color:#fff;margin-bottom:4px}
+.quiz-s{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-bottom:18px}
+.qq{margin-bottom:20px}
+.qq-t{color:var(--text);font-size:15.5px;margin-bottom:10px;line-height:1.55}
+.qq-o{display:grid;gap:6px}
+.qo{text-align:left;background:var(--surface);border:1px solid var(--border);color:var(--soft);font-family:'Syne',sans-serif;font-size:14.5px;padding:10px 14px;border-radius:4px;cursor:pointer;min-height:44px;line-height:1.45}
+.qo:hover:not([disabled]){border-color:var(--accent4);color:#fff}
+.qo.ok{border-color:var(--accent);color:var(--accent);background:rgba(6,214,160,.08)}
+.qo.ko{border-color:var(--accent2);color:var(--accent2);background:rgba(239,68,68,.08)}
+.qo[disabled]{cursor:default}
+.qx{font-size:14px;color:var(--soft);margin-top:8px;padding:10px 14px;border-left:2px solid var(--accent4);background:rgba(129,140,248,.05);display:none;line-height:1.6}
+.qx.show{display:block}
+.qscore{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px}
+
+/* MODULE FOOTER */
+.mfoot{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:44px;padding-top:24px;border-top:1px solid var(--border)}
+.donebtn.on{background:var(--accent);color:#04120d;border-color:var(--accent)}
+
+/* GLOSSARY */
+.gl{display:grid;gap:10px;margin-top:16px}
+.gli{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 18px}
+.gli b{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:14px;font-weight:600}
+.gli .cat{float:right;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.gli p{margin:6px 0 0;font-size:14.5px;line-height:1.6}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:6px 12px;border:1px solid var(--border);border-radius:20px;background:none;color:var(--soft);cursor:pointer;min-height:34px}
+.chip.on{border-color:var(--accent);color:var(--accent);background:rgba(6,214,160,.08)}
+
+/* ROADMAP */
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:20px 0}
+.rm{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px;cursor:pointer;text-align:left;color:inherit;font-family:inherit;transition:all .15s;position:relative;min-height:44px}
+.rm:hover{border-color:var(--accent);transform:translateY(-2px)}
+.rm .rn{font-family:'Orbitron',sans-serif;font-size:22px;color:var(--accent);opacity:.75}
+.rm .rt{font-family:'Orbitron',sans-serif;font-size:13px;color:#fff;margin:6px 0;letter-spacing:.5px}
+.rm .rd{font-size:13.5px;color:var(--soft);line-height:1.5}
+.rm.done::after{content:'✓';position:absolute;top:12px;right:14px;color:var(--accent);font-family:'JetBrains Mono',monospace}
+
+details.gli>summary::before{content:'▸';color:var(--accent);font-family:'JetBrains Mono',monospace}
+details.gli[open]>summary::before{content:'▾'}
+details.gli>summary::-webkit-details-marker{display:none}
+footer{text-align:center;padding:30px;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;position:relative;z-index:1}
+
+/* MOBILE */
+@media (max-width:1000px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside{position:sticky;top:0;height:auto;z-index:50;padding:10px 0 0;border-right:0;border-bottom:1px solid var(--border)}
+  .brand{display:flex;align-items:center;gap:14px;padding:0 16px 10px;margin:0;border:0}
+  .brand-s{display:none}
+  .brand-t{font-size:15px;white-space:nowrap}
+  .prog{margin:0;flex:1}
+  .nav-group{display:none}
+  .navlist{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
+  .nbtn{width:auto;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;padding:10px 14px;flex:none}
+  .nbtn.active{border-bottom-color:var(--accent)}
+  .nbtn .ck{display:none}
+  main{padding-top:28px}
+}
+@media (max-width:640px){
+  .osi{grid-template-columns:minmax(0,1fr)}
+  .osi-d dl{grid-template-columns:minmax(0,1fr)}
+  .step{gap:12px}
+  pre{font-size:12px;padding:16px}
+  .diagram{padding:18px}
+  table{font-size:13px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--border)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);text-transform:uppercase;padding-top:2px}
+  .stack td:empty{display:none}
+}
+.topnav{position:sticky;top:0;z-index:50;display:flex;gap:4px;background:rgba(6,8,16,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);border-top:1px solid var(--border);padding:0 max(16px,calc((100vw - 1020px)/2 + 40px))}
+.topnav a{flex:none;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft);text-decoration:none;padding:14px 14px;border-bottom:2px solid transparent}
+.topnav a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+section{scroll-margin-top:70px}
+
+.q{border-top:1px solid var(--border);padding-top:36px;margin-top:44px}
+.qhead{display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.qn{font-family:'Orbitron',sans-serif;font-size:clamp(34px,6vw,54px);font-weight:900;color:var(--accent);line-height:1;opacity:.9}
+.qhead .slabel{margin-bottom:6px}
+.task{background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.3);border-radius:6px;padding:14px 18px;margin:16px 0;color:var(--soft);line-height:1.7;font-size:15.5px}
+.task b{color:var(--accent5);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-right:6px}
+.hints{display:grid;gap:8px;margin:16px 0}
+.hints details,.bonus details{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0 16px}
+.hints summary,.bonus summary{cursor:pointer;padding:12px 0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent3);list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}
+.hints summary::before,.bonus summary::before{content:'💡'}
+.hints details[open],.bonus details[open]{border-color:rgba(245,158,11,.45)}
+.hints details p,.bonus details p{font-size:15px;margin:0 0 14px}
+.bonus{background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(129,140,248,.06));border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:18px 20px;margin:20px 0}
+.bonus p{margin:6px 0 10px}
+.flagask{border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.06);border-radius:8px;padding:16px 20px;margin:16px 0}
+.labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin:16px 0}
+.lab{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 14px;text-decoration:none;color:var(--text);min-height:44px}
+.lab:hover{border-color:var(--accent)}
+.lab .lt{flex:1;font-size:14px;line-height:1.4}
+.deadline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid rgba(6,214,160,.35);border-radius:8px;padding:18px 22px;margin:10px 0 6px}
+.deadline .big{font-size:clamp(20px,3.5vw,28px)}
+.checklist{display:grid;gap:6px;margin:14px 0}
+.ck{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:11px 14px;cursor:pointer;color:var(--soft);font-size:15px;line-height:1.5}
+.ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#06d6a0}
+.ck:has(input:checked){border-color:rgba(6,214,160,.45);color:var(--text)}
+.ck-status{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--soft)}
+html{overflow-x:clip}
+.apkbox{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid rgba(6,214,160,.4);border-radius:8px;padding:16px 20px;margin:16px 0 8px}
+.apkbox .btn{text-decoration:none;display:inline-flex;align-items:center}
+.apkbox .k,.bonus .k,.flagask .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;display:block}
+</style>
+</head>
+<body>
+<div style="position:relative;z-index:1">
+<header class="hero" style="max-width:1020px;margin:0 auto;padding:48px clamp(16px,4vw,56px) 36px">
+  <div class="glow"></div><div class="glow2"></div>
+  <div class="eyebrow">SENATI · Diplomado Ciberseguridad · DC05</div>
+  <h1>EXAMEN FINAL<br><em>ETHICAL HACKING</em></h1>
+  <p class="sintro">Seis retos, uno por cada tema grande del módulo. No hay trampas: cada pregunta trae <strong>pistas escalonadas</strong> (ábrelas solo si te atascas) y la rúbrica premia el proceso, no solo el resultado. Si documentas bien lo que hiciste, apruebas.</p>
+  <div class="meta">
+    <span><i class="dot"></i>6 preguntas · nota sobre 20 (+2 bonus en la P5)</span>
+    <span><i class="dot" style="background:var(--accent3)"></i>Plazo: 96 horas</span>
+    <span><i class="dot" style="background:var(--accent4)"></i>Entrega: {{CORREO}}</span>
+    <span><i class="dot" style="background:var(--accent2)"></i>Prof. Brian Dextre</span>
+  </div>
+</header>
+
+<nav class="topnav scroll"><a href="#reglas">Reglas</a><a href="#p1">1 OSINT</a><a href="#p2">2 Shodan</a><a href="#p3">3 IP pública</a><a href="#p4">4 Web</a><a href="#p5">5 Android</a><a href="#p6">6 AD</a><a href="#plantilla">Plantilla</a><a href="#check">Checklist</a></nav>
+
+<main style="max-width:1020px;margin:0 auto;padding:20px clamp(16px,4vw,56px) 80px">
+
+<section id="reglas">
+  <div class="deadline" id="deadline"></div>
+
+  <h3>Cómo entregar</h3>
+  <div class="grid-3">
+    <div class="card"><span class="k">FORMATO</span><p><strong>Un solo PDF</strong> con las 6 preguntas, usando la plantilla de abajo. Nombre: <code>DC05_Examen_Apellido_Nombre.pdf</code></p></div>
+    <div class="card"><span class="k">ENVÍO</span><p>A <strong>{{CORREO}}</strong> con asunto <code>[DC05-EXAMEN] Apellido Nombre</code>. Si el PDF pesa más de 20 MB, adjunta un enlace de Drive con acceso para ese correo.</p></div>
+    <div class="card"><span class="k">EVIDENCIA</span><p>Cada captura debe mostrar <strong>fecha y hora</strong> (reloj del sistema o <code>date</code> en la terminal). Sin evidencia, la respuesta vale la mitad.</p></div>
+  </div>
+
+  <h3>Reglas de enfrentamiento (léelas, son parte del examen)</h3>
+  <div class="callout danger">
+    <div class="callout-label">// Lo único que está autorizado</div>
+    <strong>Escaneo activo:</strong> solo la IP <code>144.22.60.1</code> (servidor del profesor, autorizado para este examen) y las máquinas de TryHackMe y PortSwigger.<br>
+    <strong>Todo lo demás es pasivo:</strong> Shodan y OSINT se consultan, <em>no se tocan</em>. No te conectes, no escanees, no pruebes contraseñas contra ninguna IP que encuentres en Shodan ni contra ninguna empresa o persona investigada.
+  </div>
+  <div class="grid-2">
+    <div class="card" style="border-top:3px solid var(--accent2)"><span class="k" style="color:var(--accent2)">PROHIBIDO</span><ul class="l" style="margin:6px 0 0 18px"><li>DoS o escaneos agresivos (<code>-T5</code>, <code>--min-rate</code> mayor a 1000) contra 144.22.60.1</li><li>Fuerza bruta de contraseñas contra cualquier servicio real (incluido el VPS)</li><li>Lanzar exploits contra el VPS: ahí solo <strong>identificas y propones</strong></li><li>Usar credenciales encontradas en OSINT en cualquier sistema</li><li>Publicar datos personales de terceros: censúralos en el informe</li></ul></div>
+    <div class="card" style="border-top:3px solid var(--accent)"><span class="k">PERMITIDO</span><ul class="l" style="margin:6px 0 0 18px"><li>Usar la guía Base Cero, apuntes, writeups (citándolos) y herramientas de IA para entender, siempre que expliques con tus palabras</li><li>Trabajar en grupo para resolver dudas, pero <strong>el informe es individual</strong> y las capturas son tuyas</li><li>Preguntar al profesor si algo no está claro antes de hacerlo</li></ul></div>
+  </div>
+
+  <h3>Rúbrica</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Pregunta</th><th>Puntos</th><th>Para la nota completa</th></tr></thead>
+    <tbody>
+      <tr><td>1 · OSINT</td><td><span class="badge c">3</span></td><td>Repositorio encontrado y sus secretos explicados (1) + ficha OSINT con al menos 8 datos y su fuente (2)</td></tr>
+      <tr><td>2 · Shodan</td><td><span class="badge c">3</span></td><td>3 IP con SSH y la versión visible en la captura (1 punto cada una)</td></tr>
+      <tr><td>3 · IP pública</td><td><span class="badge c">4</span></td><td>Tabla de servicios con versión (2) + ataques propuestos y justificados (2)</td></tr>
+      <tr><td>4 · PortSwigger</td><td><span class="badge c">3</span></td><td>Lab resuelto con captura (1) + técnica explicada con la petición de Burp (1) + categoría OWASP y defensa (1)</td></tr>
+      <tr><td>5 · Android</td><td><span class="badge c">3</span></td><td>Bandera completa de QhapaqBank.apk y dónde estaba cada parte (1.5) + 3 vulnerabilidades con categoría de Mobile Top 10 (1.5). <strong>Bonus +2</strong>: la bandera del panel de administración</td></tr>
+      <tr><td>6 · Active Directory</td><td><span class="badge c">4</span></td><td>Bandera pedida (2) + cadena de ataque explicada con capturas (2)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= P1 ================= -->
+<section id="p1" class="q">
+  <div class="qhead"><span class="qn">01</span><div><div class="slabel">// Pregunta 1 · 3 puntos</div><h2>OSINT: lo que internet sabe de una víctima</h2></div></div>
+  <p class="sintro">Técnicas de inteligencia en fuentes abiertas para detectar información de una posible víctima, <strong>sin tocarla</strong>. Tiene dos partes.</p>
+
+  <h3>Parte A · Calentamiento: el repositorio que “no tiene nada” (1 punto)</h3>
+  <p>Una empresa <strong>peruana</strong> de ciberseguridad tiene en GitHub un repositorio que, a primera vista, parece vacío. No lo está: guarda <strong>credenciales</strong>, y algunas ya no se ven en la versión actual. Tu misión: <strong>encontrar el repositorio</strong> usando OSINT y recuperar todo lo que esconde.</p>
+  <div class="task"><b>Entrega:</b> el enlace al repositorio y cómo lo encontraste (qué buscaste) · cada secreto que hallaste, cómo lo decodificaste y en qué cambio (commit) apareció · una línea final: ¿qué error de seguridad enseña?</div>
+  <div class="hints">
+    <details><summary>Pista 1 · La empresa</summary><p>Su nombre une una palabra en inglés que significa “abierto” con la abreviatura de “seguridad”. GitHub permite buscar organizaciones y usuarios, no solo código.</p></details>
+    <details><summary>Pista 2 · El repositorio</summary><p>Se llama como el tema de esta pregunta, en inglés: lo que pasa cuando datos privados terminan en público. Su README es solo un grito de emoción. Lo que hay dentro de los archivos no está en texto plano, pero tampoco está cifrado: fíjate cómo terminan.</p></details>
+    <details><summary>Pista 3 · Lo que ya no se ve</summary><p>Un archivo fue “actualizado” varias veces. En git, actualizar no es borrar: los repositorios tienen memoria, y GitHub te deja ver cada cambio.</p></details>
+  </div>
+  <div class="callout warn"><div class="callout-label">// Ojo</div>Las credenciales de ese repositorio son de práctica. <strong>No las pruebes en ningún sistema.</strong> El ejercicio termina al encontrarlas y explicar el problema.</div>
+
+  <h3>Parte B · Ficha OSINT de una víctima (2 puntos)</h3>
+  <p>Elige <strong>una</strong> opción:</p>
+  <div class="grid-2">
+    <div class="card" style="border-top:3px solid var(--accent)"><span class="k">OPCIÓN A · RECOMENDADA</span><h4>Tú eres la víctima</h4><p>Investiga tu propia huella digital como lo haría un atacante: tu nombre, tus correos, tus usuarios, tus fotos. Es la forma más ética y la que más te va a sorprender.</p></div>
+    <div class="card" style="border-top:3px solid var(--accent4)"><span class="k">OPCIÓN B</span><h4>Una organización</h4><p>Una empresa o institución (no una persona). Solo OSINT <strong>pasivo</strong>: dominios, subdominios, tecnologías, formato de correo, personal público, filtraciones. Censura nombres y correos de empleados en el informe.</p></div>
+  </div>
+  <div class="task"><b>Entrega:</b> una tabla con <strong>al menos 8 datos</strong> encontrados (dato · fuente/herramienta · cómo lo usaría un atacante), las técnicas usadas y 3 recomendaciones para reducir la exposición.</div>
+  <div class="hints">
+    <details><summary>Pista 1 · Por dónde empezar</summary><p>Google dorks: <code>"Tu Nombre" site:linkedin.com</code>, <code>"tucorreo@gmail.com"</code>, <code>site:empresa.com filetype:pdf</code>. Para una empresa: <code>whois</code>, <strong>crt.sh</strong> (busca <code>%.empresa.com</code>) y <code>theHarvester -d empresa.com -b all</code>.</p></details>
+    <details><summary>Pista 2 · Personas y correos</summary><p><strong>Have I Been Pwned</strong> (¿tu correo está en filtraciones?), <code>holehe correo@gmail.com</code> (¿en qué servicios está registrado?), <code>sherlock tuusuario</code> o WhatsMyName (¿en qué redes existe tu alias?). En Kali: <code>pip install holehe sherlock-project --break-system-packages</code>.</p></details>
+    <details><summary>Pista 3 · Lo que nadie revisa</summary><p>Metadatos: descarga un PDF/DOCX público y corre <code>exiftool archivo.pdf</code> (autor = usuario de Windows). Fotos con GPS. Wayback Machine. GitHub con <code>"empresa.com" password</code>. Para empresas peruanas: consulta RUC en SUNAT y SEACE.</p></details>
+  </div>
+</section>
+
+<!-- ================= P2 ================= -->
+<section id="p2" class="q">
+  <div class="qhead"><span class="qn">02</span><div><div class="slabel">// Pregunta 2 · 3 puntos</div><h2>Shodan: SSH expuesto en el mundo</h2></div></div>
+  <p class="sintro">Encuentra <strong>3 IP</strong> con servicio SSH expuesto a internet y demuestra, con capturas de Shodan, <strong>qué versión</strong> de SSH corre cada una.</p>
+  <div class="task"><b>Entrega:</b> por cada IP, una captura de Shodan donde se vea la IP y el banner con la versión (ej. <code>SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5</code>), el país/organización, y una línea: ¿esa versión es antigua? ¿tiene CVE conocidos? (búscalo en NVD o con <code>searchsploit openssh 7.4</code>).</div>
+  <div class="callout danger"><div class="callout-label">// Solo mirar</div>Shodan ya escaneó por ti. <strong>No te conectes</strong> a esas IP (ni <code>ssh</code>, ni <code>nc</code>, ni <code>nmap</code>). Hacerlo sería acceder a un sistema ajeno sin autorización.</div>
+  <div class="hints">
+    <details><summary>Pista 1 · La cuenta</summary><p>Crea una cuenta gratuita en <strong>shodan.io</strong> e inicia sesión: sin cuenta, los filtros no funcionan. Con la cuenta gratuita ves las primeras páginas de resultados, suficiente para este reto.</p></details>
+    <details><summary>Pista 2 · La búsqueda</summary><p>Prueba <code>port:22 country:PE</code>, <code>product:"OpenSSH" country:PE</code> o <code>"SSH-2.0-OpenSSH" city:"Lima"</code>. Haz clic en una IP: en la ficha del host, el puerto 22 muestra el banner completo con la versión.</p></details>
+    <details><summary>Pista 3 · Si Shodan no te deja</summary><p>Alternativas válidas con la misma idea: <strong>Censys</strong> (search.censys.io), <strong>FOFA</strong>, <strong>ZoomEye</strong> o <strong>Criminal IP</strong>. Indica cuál usaste. Para el análisis: versiones como <code>OpenSSH_7.4</code> o anteriores tienen CVE conocidos (busca “regreSSHion”, CVE-2024-6387, y qué versiones afecta).</p></details>
+  </div>
+</section>
+
+<!-- ================= P3 ================= -->
+<section id="p3" class="q">
+  <div class="qhead"><span class="qn">03</span><div><div class="slabel">// Pregunta 3 · 4 puntos</div><h2>IP pública: 144.22.60.1</h2></div></div>
+  <p class="sintro">El servidor <code>144.22.60.1</code> es del profesor y está <strong>autorizado</strong> para este examen. Encuentra <strong>todos los servicios</strong> que expone y propón, como pentester, <strong>qué ataques</strong> intentarías contra cada uno y por qué.</p>
+  <div class="task"><b>Entrega:</b> salida de nmap (captura) y una tabla: <em>puerto · protocolo · servicio · versión · qué ataque intentarías · herramienta · referencia (CVE/técnica)</em>. Cierra con tu opinión: ¿qué servicio es el más riesgoso y qué recomendarías al dueño?</div>
+  <div class="callout warn"><div class="callout-label">// Identificar y proponer, no explotar</div>Escanea con calma (no más de <code>-T4</code>). Puedes abrir la web en el navegador y conectarte a los banners. <strong>No hagas fuerza bruta ni lances exploits.</strong> Los ataques se proponen y se justifican.</div>
+  <div class="hints">
+    <details><summary>Pista 1 · El método de dos pasos</summary><p><code>sudo nmap -p- -Pn -n -T4 144.22.60.1 -oA ports</code> → luego, solo sobre los abiertos: <code>sudo nmap -sC -sV -p PUERTOS -Pn 144.22.60.1 -oA detalle</code>. ¿Por qué <code>-p-</code>? Porque nmap, sin él, solo mira los 1000 puertos más comunes… y alguien pudo dejar algo en un puerto raro.</p></details>
+    <details><summary>Pista 2 · Para cada servicio</summary><p>Abre el módulo <strong>Servicios</strong> de Base Cero: por cada puerto tienes qué enumerar y los ataques típicos. Para la web: navegador, <code>curl -I http://144.22.60.1</code> (mira las cabeceras), <code>/robots.txt</code>, código fuente. Para un puerto desconocido: <code>nc 144.22.60.1 PUERTO</code> y lee qué responde.</p></details>
+    <details><summary>Pista 3 · Ataques que puedes proponer</summary><p>SSH → spraying con credenciales filtradas, versión con CVE, ¿permite contraseña o solo llave? (<code>nmap --script ssh-auth-methods -p22</code>). HTTP → fuzzing de directorios, cabeceras que revelan versiones, OWASP Top 10. Cualquier puerto → la versión exacta en <code>searchsploit</code>. Piensa también en lo que <em>no</em> está: ¿hay firewall?, ¿qué responde a puertos cerrados?</p></details>
+  </div>
+</section>
+
+<!-- ================= P4 ================= -->
+<section id="p4" class="q">
+  <div class="qhead"><span class="qn">04</span><div><div class="slabel">// Pregunta 4 · 3 puntos</div><h2>Reto web en PortSwigger</h2></div></div>
+  <p class="sintro">Resuelve <strong>al menos un</strong> laboratorio de PortSwigger Web Security Academy y explica <strong>qué técnica</strong> usaste y por qué funcionó. Puedes elegir de esta lista o cualquier otro lab (si eliges uno Practitioner, se nota en la nota).</p>
+  <div class="labs" id="labs"></div>
+  <div class="task"><b>Entrega:</b> captura del banner <em>“Congratulations, you solved the lab!”</em> con tu usuario visible · la petición modificada en Burp (Repeater/Proxy) · explicación en tus palabras: qué asumía el desarrollador, qué hiciste tú, categoría <strong>OWASP Top 10:2025</strong> y cómo se corrige.</div>
+  <div class="hints">
+    <details><summary>Pista 1 · Método</summary><p>Abre el lab con Burp encendido, navega todo el sitio y luego busca en <em>HTTP history</em> cada lugar donde mandas datos. Pregúntate: ¿en qué “idioma” termina este dato? (SQL, HTML, comando del sistema, ruta de archivo).</p></details>
+    <details><summary>Pista 2 · El carácter que rompe</summary><p>SQL → <code>'</code> · XSS → <code>&lt;</code> · comandos → <code>;</code> o <code>|</code> · rutas → <code>../</code> · control de acceso → cambia un ID, un rol o una ruta como <code>/admin</code> (y mira <code>/robots.txt</code>).</p></details>
+    <details><summary>Pista 3 · Si te atascas</summary><p>Cada lab tiene una sección <strong>Solution</strong> y un video de la comunidad. Úsalos, pero en el informe explica con tus palabras y con <em>tu</em> captura de Burp. El módulo <strong>Vulns web a fondo</strong> de Base Cero tiene los payloads de cada clase.</p></details>
+  </div>
+</section>
+
+<!-- ================= P5 ================= -->
+<section id="p5" class="q">
+  <div class="qhead"><span class="qn">05</span><div><div class="slabel">// Pregunta 5 · 3 puntos (+2 bonus)</div><h2>Android: la app del banco Qhapaq</h2></div></div>
+  <p class="sintro">El equipo de desarrollo de “Inversiones Qhapaq” publicó su app de banca móvil, <strong>QhapaqBank.apk</strong>. Te contrataron para revisarla antes del lanzamiento. Los desarrolladores dejaron secretos donde no debían… incluida una <strong>bandera</strong> partida en 3 pedazos escondidos en distintos lugares de la app.</p>
+  <div class="apkbox">
+    <div><span class="k">ARCHIVO DEL RETO</span><p style="margin:4px 0 0"><strong>QhapaqBank.apk</strong> · 9 KB · creada por el profesor para este examen (no es una app real)</p><p style="margin:4px 0 0;font-size:13px">SHA-256: <code>225a0be077119e810a88faf309b1479e9b8135e8af46aaf9422163fa2a8b6d8a</code></p></div>
+    <a class="btn" id="apkDl" download="QhapaqBank.apk" href="data:application/vnd.android.package-archive;base64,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">Descargar APK</a>
+  </div>
+  <p style="font-size:14px">Si el botón no descarga (algunos visores lo bloquean), abre este HTML desde tu computadora o pide el APK en el grupo del curso.</p>
+  <div class="task"><b>Entrega:</b> la <strong>bandera completa</strong> <code>QHAPAQ{...}</code> con una captura de cada uno de los 3 lugares donde estaba cada parte · <strong>3 vulnerabilidades</strong> de la app (distintas de la bandera), cada una con: evidencia, por qué es un riesgo y su categoría del <strong>OWASP Mobile Top 10 (2024)</strong>.</div>
+  <div class="bonus">
+    <span class="k" style="color:var(--accent3)">BONUS +2 · EL PANEL QUE NO PIDE LOGIN</span>
+    <p>La app tiene una pantalla de administración que cualquiera puede abrir sin iniciar sesión. Esa pantalla muestra una <strong>segunda bandera</strong>, pero su texto no está a la vista. Consíguela como quieras: leyendo el código o ejecutando la app en un emulador. Explica cómo lo lograste.</p>
+  </div>
+  <div class="hints">
+    <details><summary>Pista 1 · La herramienta</summary><p>No necesitas instalar nada: <strong>mobsf.live</strong> es la versión en línea de MobSF. Sube el APK y espera el reporte. Recorre todas sus secciones con calma; cada parte de la bandera aparece en una sección distinta. (Plan B: MobSF en Docker, o <code>jadx-gui</code> y <code>apktool</code> en Kali).</p></details>
+    <details><summary>Pista 2 · Dónde mirar</summary><p>Un pedazo está en la “identidad” de la app, donde se declaran sus componentes. Otro está en los recursos de texto, con un nombre que suena a respaldo… y no está en texto plano. El último lo dejó el desarrollador en una dirección de pruebas dentro del código; los caracteres raros de una URL también se decodifican.</p></details>
+    <details><summary>Pista 3 · Para el bonus</summary><p>¿Qué componentes están <em>exportados</em>? Mira el código de la pantalla de administración: arma su texto en dos pasos. El primero da la vuelta a algo; el segundo lo vimos en la pregunta 1. CyberChef hace ambos. Si prefieres el camino dinámico: emulador + <code>adb shell am start -n paquete/.Actividad</code>.</p></details>
+    <details><summary>Pista 4 · Las 3 vulnerabilidades</summary><p>MobSF las marca en rojo y naranja. Busca: banderas peligrosas en el manifest, permisos que una app de banco no necesita, contraseñas y llaves escritas en el código, criptografía débil, información sensible enviada a los logs y archivos de configuración dentro del APK (recuerda: un APK es un ZIP).</p></details>
+  </div>
+</section>
+
+<!-- ================= P6 ================= -->
+<section id="p6" class="q">
+  <div class="qhead"><span class="qn">06</span><div><div class="slabel">// Pregunta 6 · 4 puntos</div><h2>Active Directory en TryHackMe</h2></div></div>
+  <p class="sintro">Resuelve la máquina <strong>Attacktive Directory</strong> de TryHackMe (<a href="https://tryhackme.com/room/attacktivedirectory">tryhackme.com/room/attacktivedirectory</a>). Es la misma escalera que vimos con VulnNet: Roasted, con otras herramientas.</p>
+  <div class="flagask">
+    <span class="k" style="color:var(--accent2)">LA BANDERA QUE TE PIDO</span>
+    <p style="margin:6px 0 0">El contenido del archivo <code>PrivEsc.txt</code> del escritorio del usuario <strong>backup</strong>, con una captura donde se vea tu sesión (<code>whoami</code>, <code>hostname</code>) y la IP de tu interfaz <code>tun0</code>.</p>
+  </div>
+  <div class="task"><b>Entrega:</b> la bandera + la cadena completa en tu bitácora (hora · comando · resultado) con capturas de: enumeración de usuarios, AS-REP roasting y crackeo, acceso a SMB, DCSync con secretsdump y Pass-the-Hash. Para cada paso, una línea de <strong>por qué funcionó</strong> (el concepto de AD).</div>
+  <div class="hints">
+    <details><summary>Pista 1 · Preparación</summary><p>Conecta la VPN (<code>sudo openvpn tu.ovpn</code>), despliega la máquina y agrega el dominio: <code>echo "IP spookysec.local" | sudo tee -a /etc/hosts</code>. La sala te pide usar sus propias listas de usuarios y contraseñas: <code>github.com/Sq00ky/attacktive-directory-tools</code>.</p></details>
+    <details><summary>Pista 2 · De cero a usuario</summary><p>Enumera usuarios por Kerberos: <code>kerbrute userenum --dc IP -d spookysec.local userlist.txt</code>. Con la lista, AS-REP roasting: <code>impacket-GetNPUsers spookysec.local/ -usersfile users.txt -no-pass -dc-ip IP -format hashcat</code>. Crackea con <code>hashcat -m 18200</code> y la lista de contraseñas de la sala.</p></details>
+    <details><summary>Pista 3 · De usuario a dominio</summary><p>Con esa cuenta, lista los shares: <code>smbclient -L //IP -U usuario</code>. Uno de ellos tiene un archivo con un texto codificado (¿en qué? lo viste en la pregunta 1). Esa nueva cuenta tiene un permiso especial de <strong>replicación</strong>… <code>impacket-secretsdump -just-dc spookysec.local/CUENTA:CLAVE@IP</code>. Y con un hash NT no necesitas contraseña: <code>evil-winrm -i IP -u USUARIO -H HASH</code>.</p></details>
+  </div>
+</section>
+
+<!-- ================= PLANTILLA ================= -->
+<section id="plantilla">
+  <h3>Plantilla del informe</h3>
+  <p>Breve y directo: no es un informe de pentest completo. Cópiala en Word o Google Docs y exporta a PDF.</p>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-title">plantilla-examen-dc05.md</div><button class="copy-btn">COPY</button></div>
+<pre id="tpl">EXAMEN FINAL — DC05 ETHICAL HACKING Y SEGURIDAD OFENSIVA
+Alumno: ____________________     Fecha de entrega: ___/___/2026
+Kali / IP de tun0 usada: ____________
+
+─────────────────────────────────────────────────────────
+RESUMEN (5 líneas máximo)
+¿Qué lograste en cada pregunta? Ej: "P1 completa, P3 2 banderas, P6 bandera obtenida".
+
+─────────────────────────────────────────────────────────
+PREGUNTA N · Título                         (repetir para las 6)
+
+1. Objetivo
+   Qué se pedía, en una línea.
+
+2. Procedimiento (bitácora)
+   [hora]  comando o acción            →  resultado
+   [hora]  ...                          →  ...
+
+3. Evidencia
+   Capturas numeradas (Figura N.1, N.2…) con fecha y hora visibles.
+
+4. Resultado / hallazgo
+   La respuesta: bandera, tabla de servicios, hallazgos, técnica…
+
+5. ¿Por qué funcionó? / Recomendación
+   2–3 líneas: el concepto detrás y cómo se corrige.
+
+─────────────────────────────────────────────────────────
+CONCLUSIÓN (3 líneas)
+Lo más importante que aprendiste en el módulo.
+
+Fuentes consultadas: writeups, documentación, herramientas.</pre>
+  </div>
+</section>
+
+<!-- ================= CHECKLIST ================= -->
+<section id="check">
+  <h3>Antes de enviar</h3>
+  <div class="checklist" id="checklist"></div>
+  <p class="ck-status" id="ckStatus"></p>
+  <div class="callout tip">
+    <div class="callout-label">// Último consejo</div>
+    Si no lograste algo completo, <strong>entrega igual lo que hiciste</strong>: comandos, errores y hasta dónde llegaste. Un intento bien documentado suma puntos; una página vacía no. La guía <strong>Base Cero</strong> tiene un módulo para cada pregunta.
+  </div>
+</section>
+
+</main>
+<footer>// EXAMEN FINAL — DC05 ETHICAL HACKING // SENATI // PROF. BRIAN DEXTRE · {{CORREO}} //</footer>
+</div>
+<script>
+{
+/* === EDITA AQUÍ: inicio del examen (hora de Lima). El plazo es de 96 horas desde este momento. === */
+const INICIO = '2026-12-03T22:00:00-05:00';
+const HORAS = 96;
+
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- plazo ---- */
+const fin=new Date(new Date(INICIO).getTime()+HORAS*3600e3);
+const fmt=d=>d.toLocaleString('es-PE',{timeZone:'America/Lima',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function tick(){
+  const ms=fin-Date.now(), el=$('#deadline');
+  let rest;
+  const ini=new Date(INICIO);
+  if(Date.now()<ini) rest=`<span style="color:var(--soft)">Empieza el ${esc(fmt(ini))}</span>`;
+  else if(ms<=0) rest='<span style="color:var(--accent2)">El plazo terminó</span>';
+  else{const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3);rest=`<span class="big">${h} h ${String(m).padStart(2,'0')} min</span><span style="color:var(--soft)"> restantes</span>`}
+  el.innerHTML=`<div><span class="k">PLAZO DE ENTREGA</span><p style="margin:4px 0 0;color:var(--text)">Hasta el <strong>${esc(fmt(fin))}</strong> (hora de Lima)</p></div><div style="text-align:right">${rest}</div>`;
+}
+tick(); setInterval(tick,30000);
+
+/* ---- labs PortSwigger ---- */
+const B='https://portswigger.net/web-security/';
+const LABS=[
+ ['SQL injection: WHERE clause allowing retrieval of hidden data','sql-injection/lab-retrieve-hidden-data','SQLi','A05'],
+ ['SQL injection vulnerability allowing login bypass','sql-injection/lab-login-bypass','SQLi','A05'],
+ ['Reflected XSS into HTML context with nothing encoded','cross-site-scripting/reflected/lab-html-context-nothing-encoded','XSS','A05'],
+ ['Stored XSS into HTML context with nothing encoded','cross-site-scripting/stored/lab-html-context-nothing-encoded','XSS','A05'],
+ ['OS command injection, simple case','os-command-injection/lab-simple','Comandos','A05'],
+ ['Unprotected admin functionality','access-control/lab-unprotected-admin-functionality','Control de acceso','A01'],
+ ['User role controlled by request parameter','access-control/lab-user-role-controlled-by-request-parameter','Control de acceso','A01'],
+ ['File path traversal, simple case','file-path-traversal/lab-simple','Path traversal','A01'],
+ ['Basic SSRF against the local server','ssrf/lab-basic-ssrf-against-localhost','SSRF','A01'],
+ ['Username enumeration via different responses','authentication/password-based/lab-username-enumeration-via-different-responses','Autenticación','A07'],
+ ['2FA simple bypass','authentication/multi-factor/lab-2fa-simple-bypass','Autenticación','A07'],
+ ['Exploiting XXE using external entities to retrieve files','xxe/lab-exploiting-xxe-to-retrieve-files','XXE','A02'],
+ ['Remote code execution via web shell upload','file-upload/lab-file-upload-remote-code-execution-via-web-shell-upload','File upload','A06'],
+ ['Information disclosure in error messages','information-disclosure/exploiting/lab-infoleak-in-error-messages','Info disclosure','A10']
+];
+$('#labs').innerHTML=LABS.map(([t,u,c,o])=>`<a class="lab" href="${B+u}"><span class="badge i">${esc(c)}</span><span class="lt">${esc(t)}</span><span class="badge d">${esc(o)}</span></a>`).join('');
+
+/* ---- checklist ---- */
+const CK=['El PDF es uno solo y se llama DC05_Examen_Apellido_Nombre.pdf','El asunto del correo es [DC05-EXAMEN] Apellido Nombre','Todas las capturas muestran fecha y hora','P1: repositorio encontrado + sus secretos (incluido el historial) + ficha OSINT con 8 datos','P2: 3 IP con la versión de SSH visible en la captura','P3: salida de nmap + tabla de servicios y ataques propuestos','P4: captura de “Solved” + petición de Burp + técnica explicada','P5: bandera de QhapaqBank.apk (3 partes con su captura) + 3 vulnerabilidades con categoría Mobile Top 10','P6: bandera de PrivEsc.txt + capturas de la cadena de ataque','Censuré datos personales de terceros y no publiqué credenciales reales','Cité las fuentes y writeups que usé'];
+let st={}; try{st=JSON.parse(localStorage.getItem('dc05-ck')||'{}')}catch(e){}
+const box=$('#checklist');
+box.innerHTML=CK.map((t,i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><span>${esc(t)}</span></label>`).join('');
+const upd=()=>{const n=$$('input',box).filter(c=>c.checked).length;$('#ckStatus').innerHTML=n===CK.length?'<span style="color:var(--accent)">✓ Todo listo. ¡Envíalo!</span>':`${n} de ${CK.length} listos`};
+box.addEventListener('change',e=>{const c=e.target;st[c.dataset.i]=c.checked;try{localStorage.setItem('dc05-ck',JSON.stringify(st))}catch(x){}upd()});
+upd();
+
+/* ---- copiar ---- */
+document.addEventListener('click',e=>{const c=e.target.closest('.copy-btn');if(!c)return;const pre=c.closest('.code-wrap').querySelector('pre');
+  const ok=()=>{c.textContent='✓ COPIADO';setTimeout(()=>c.textContent='COPY',1500)};
+  try{navigator.clipboard.writeText(pre.innerText).then(ok,()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent='Ctrl+C'})}catch(x){}});
+}
+
+</script>
+</body></html>
